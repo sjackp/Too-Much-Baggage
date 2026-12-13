@@ -1,0 +1,43 @@
+# Too Much Baggage – Stash Bag Customization
+
+Choose how newly created stash bags look.
+
+Choose the appearance of new stash bags for Jason and Lucia, with a preview at wardrobes and a separate selection for each outfit.
+
+## Requirements
+
+- GTA VI Xbox build 1.0.2.1, game build 1794606036, running through Vodka.
+- ViceHook installed and working. This download does not include ViceHook or Vodka.
+- A supported Vodka build for wardrobe controller input. If the wardrobe entry does not appear, check ViceHook.log for an incompatible GameInput build.
+
+## Installation
+
+1. Extract the archive.
+2. Copy `StashBag.asi` and the entire `StashBagUI` folder into the same `mods` folder as `ViceHook.dll`.
+3. Restart the game.
+
+The mod creates `StashBag.ini` beside the plugin when you save selections. Keep that file when updating if you want to retain your choices. This download does not contain saved settings.
+
+## Choosing a bag
+
+At a wardrobe, open **Accessories**, highlight **Watches**, then press Down on the D-pad to reach **Stash Bags**. Press Cross or your controller's equivalent to edit. Use Left and Right to browse the 15 appearances, then press Cross to save or Circle to cancel. Press Up to return to Watches.
+
+The preview uses a temporary bag on the wardrobe character. Existing carried items can prevent a preview from appearing. Selecting **Default** clears the outfit-specific choice and uses the character's fallback style.
+
+In free roam, press **Ctrl+Shift+G** to open the fallback selector. Up and Down choose Jason or Lucia. Left and Right change that character's default. Backspace resets it to the game default and Esc closes the menu.
+
+## How selections work
+
+The mod saves a separate choice for each recognized combination of clothing and accessories. Identical clothing combinations share a choice, even when saved as different outfits. Changing a recognized item can select a different choice. Looks that differ only in unrecognized items can share a choice. Bag and strap pieces are excluded from matching. The mod saves its settings in its INI file and does not modify game saves.
+
+The chosen appearance is supplied to the game as the character's default for newly created bags. The mod reads existing carried bags and does not replace them. The game handles the bag, harness, contents and animations. Different gameplay scenarios should be tested before relying on this behavior everywhere.
+
+The extra wardrobe entry is drawn by ViceHook and disappears while the game is out of focus. It returns when the game regains focus. The entry is in English.
+
+## Uninstallation
+
+Close the game, then remove `StashBag.asi` and the `StashBagUI` folder from the mods folder. Remove `StashBag.ini` as well if you want to delete your saved selections.
+
+## Credits
+
+Uses ViceHook and MinHook. Clothing category information is based on Kerosene. Their license texts are included.
