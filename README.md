@@ -4,6 +4,10 @@ Choose how newly created stash bags look.
 
 Choose the appearance of new stash bags for Jason and Lucia, with a preview at wardrobes and a separate selection for each outfit.
 
+## Version 1.7
+
+Fixes wardrobe detection on saves with an additional stock Accessories category. The extra category remains available.
+
 ## Requirements
 
 - GTA VI Xbox build 1.0.2.1, game build 1794606036, running through Vodka.
@@ -20,7 +24,7 @@ The mod creates `StashBag.ini` beside the plugin when you save selections. Keep 
 
 ## Choosing a bag
 
-At a wardrobe, open **Accessories**, highlight **Watches**, then press Down on the D-pad to reach **Stash Bags**. Press Cross or your controller's equivalent to edit. Use Left and Right to browse the 15 appearances, then press Cross to save or Circle to cancel. Press Up to return to Watches.
+At a wardrobe, open **Accessories**. If Stash Bags is missing, switch to **Footwear** with L1 and back to **Accessories** with R1. Highlight **Watches**, then press Down on the D-pad to reach **Stash Bags**. Press Cross or your controller's equivalent to edit. Use Left and Right to browse the 15 appearances, then press Cross to save or Circle to cancel. Press Up to return to Watches.
 
 The preview uses a temporary bag on the wardrobe character. Existing carried items can prevent a preview from appearing. Selecting **Default** clears the outfit-specific choice and uses the character's fallback style.
 

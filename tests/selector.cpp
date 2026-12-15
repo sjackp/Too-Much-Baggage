@@ -77,7 +77,7 @@ void* getGameBase() { return imageBase; }
 // A small UI tree with the same offsets as the observed game build.
 struct Node {
     unsigned char data[512]{};
-    uintptr_t links[5]{};
+    uintptr_t links[6]{};
     uintptr_t address() { return reinterpret_cast<uintptr_t>(data); }
     template<class T> void put(unsigned offset,T v) {
         assert(offset + sizeof(v) <= sizeof(data));
@@ -91,7 +91,7 @@ struct Node {
 };
 void checkView() {
     using namespace wardrobe;
-    Node c,context,nodes[11],rows[5],titles[5];
+    Node c,context,nodes[11],rows[6],titles[6];
     constexpr uintptr_t base=0x140000000ull;
     c.put(0,base+controllerVT);
     c.put(0x48,context.address());
@@ -126,6 +126,23 @@ void checkView() {
     nodes[10].put(0x16c,4);
     assert(!inspect(base,c.address(),v));
     nodes[10].put(0x16c,5);
+    // A save with the extra stock category must preserve all rows.
+    c.put(0x1a8,6u);
+    c.put(0x1a0,5);
+    c.put(0x88+44,0x12345678u);
+    unsigned shifted[]={labels[0],0xf147dc34u,labels[1],labels[2],labels[3],labels[4]};
+    for(unsigned i=0;i<6;i++) {
+        nodes[10].link(i,rows[i]);
+        rows[i].put(0x70,nodes[10].address());
+        rows[i].put(0x118,Box{976.f,128.f,64.f,314.75f+i*125.f});
+        rows[i].link(3,titles[i]);
+        titles[i].put(0,base+0x61a2c90);
+        titles[i].put(0x198,shifted[i]);
+    }
+    rows[5].put(0x134,0x12345678u);
+    assert(inspect(base,c.address(),v) && v.watchIndex==5 && v.jewelryIndex==4 && v.cursor==5);
+    titles[1].put(0x198,123u);
+    assert(!inspect(base,c.address(),v));
     c.put(0x48,uintptr_t(0));
     assert(!inspect(base,c.address(),v));
     puts("PASS: live layout fixture, mismatched rows, stale context");

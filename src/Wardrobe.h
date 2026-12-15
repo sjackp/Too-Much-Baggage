@@ -21,7 +21,7 @@ Addr child(Addr parent, unsigned index) {
     return list ? value<Addr>(list + index * 8) : 0;
 }
 struct Box { float width, height, left, top; };
-struct View { Box rows[5]; int cursor; float width, height; Addr watches,jewelry; };
+struct View { Box rows[6]; int cursor, watchIndex, jewelryIndex; float width, height; Addr watches,jewelry; };
 constexpr unsigned path[] = {0x4ce02008,0xd32fea40,0x879feda4,0x8a596bb3,
     0x1468e4ae,0x6f7ec94b,0x5d891b62,0x3f15ae6d,0x9c5c7f1f,0x80d03186,0xe61816ca};
 constexpr unsigned labels[] = {0x8d10f235,0x50f178c2,0xa43a55a5,0xd3aad586,0xdbe270f9};
@@ -30,9 +30,10 @@ bool inspect(Addr base, Addr c, View& v) {
     unsigned focus[12]{};
     if (!c || value<Addr>(c) != base + controllerVT || value<unsigned>(c+0x80)!=12 ||
         !copy(c+0x88,focus) || std::memcmp(focus,path,sizeof(path)) ||
-        value<unsigned>(c+0x1a8)!=5) return false;
+        (value<unsigned>(c+0x1a8)!=5 && value<unsigned>(c+0x1a8)!=6)) return false;
     v.cursor = value<int>(c+0x1a0);
-    if (v.cursor<0 || v.cursor>=5) return false;
+    const unsigned total=value<unsigned>(c+0x1a8);
+    if (v.cursor<0 || unsigned(v.cursor)>=total) return false;
     const Addr context = value<Addr>(c+0x48);
     Addr node = value<Addr>(context+0x10);
     if (!node || value<unsigned>(node+0x134)!=path[2]) return false;
@@ -44,21 +45,30 @@ bool inspect(Addr base, Addr c, View& v) {
         node=child(node,branches[i]);
         if (!node || value<unsigned>(node+0x134)!=path[i+3]) return false;
     }
-    if (value<Addr>(node)!=base+0x631b060 || value<unsigned>(node+0x16c)!=5) return false;
-    for (unsigned i=0;i<5;++i) {
+    if (value<Addr>(node)!=base+0x631b060 || value<unsigned>(node+0x16c)!=total) return false;
+    unsigned expected=0, optional=0;
+    for (unsigned i=0;i<total;++i) {
         Addr r=child(node,i), t=child(r,3);
         if (!r || !t || value<Addr>(r+0x70)!=node || value<Addr>(t)!=base+0x61a2c90 ||
             (int(i)==v.cursor && value<unsigned>(r+0x134)!=focus[11])) return false;
         const unsigned label=value<unsigned>(t+0x198);
-        if (label!=labels[i] && !(i==4 && (label==0x7e91cb52 || label==0xd5605a54 || label==0x6df31cf2))) return false;
-        if(i==3) v.jewelry=r;
-        if(i==4) v.watches=r;
+        // F147DC34 is a legitimate stock category on some saves.
+        // Preserve it and match the remaining labels in their original order.
+        if(label==0xf147dc34 && i>0 && expected<4 && !optional) {
+            ++optional;
+        } else {
+            if(expected>=5 || (label!=labels[expected] &&
+                !(expected==4 && (label==0x7e91cb52 || label==0xd5605a54 || label==0x6df31cf2)))) return false;
+            if(expected==3) { v.jewelry=r; v.jewelryIndex=int(i); }
+            if(expected==4) { v.watches=r; v.watchIndex=int(i); }
+            ++expected;
+        }
         Box& b=v.rows[i];
         if (!copy(r+0x118,b) || !(b.width>0 && b.height>0 && b.left>=0 && b.top>=0 &&
             b.left+b.width<=v.width && b.top+b.height*2<v.height &&
             (!i || b.top>v.rows[i-1].top))) return false;
     }
-    return true;
+    return expected==5 && optional==total-5 && v.watchIndex==int(total)-1;
 }
 
 // The runner allocates the shop controllers in the game's primary heap.
@@ -151,7 +161,7 @@ bool tick(int who,Ped player) {
     }
     static const bool canPreview=preview::supported();
     Ped model{};
-    if(v.cursor==4 && canPreview) {
+    if(v.cursor==v.watchIndex && canPreview) {
         model=preview::wardrobeActor(player);
         if(before==Selector::Mode::Stock && button==Key::Down)
             trackOutfit(characters[who],model,true);
@@ -166,11 +176,11 @@ bool tick(int who,Ped player) {
             }
         }
     }
-    selector.step(v.cursor,who,button);
+    selector.step(v.cursor==v.watchIndex?4:-1,who,button);
     if(button!=Key::None || pad::event.load()==Key::None)
         pad::set(selector.mode==Selector::Mode::List ? pad::List :
              selector.mode==Selector::Mode::Focus ? pad::Focus :
-             v.cursor==4 ? pad::Last : pad::Off);
+             v.cursor==v.watchIndex ? pad::Last : pad::Off);
     if (before!=selector.mode) {
         char msg[96];
         std::snprintf(msg,sizeof(msg),"Stash Bag: wardrobe mode=%d native row=%d",int(selector.mode),v.cursor);

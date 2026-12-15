@@ -18,7 +18,7 @@ struct WatchStyle {
     }
 };
 bool styleWatches(const View& v,bool dim) {
-    if(v.cursor!=4 || !v.watches || !v.jewelry) return false;
+    if(v.cursor!=v.watchIndex || !v.watches || !v.jewelry) return false;
     uint64_t sig;
     if(!readGame(0x669ef0,sig) || sig!=0xd38928ec83485356ull ||
        !readGame(0x669f90,sig) || sig!=0x4853575656415741ull ||
@@ -62,9 +62,9 @@ struct RowArt {
     }
 } art;
 void paint(const View& v) {
-    const Box& last=v.rows[4];
+    const Box& last=v.rows[v.watchIndex];
     float x=last.left/v.width, width=last.width/v.width;
-    float pitch=(last.top-v.rows[0].top)/4;
+    float pitch=(last.top-v.rows[0].top)/float(v.watchIndex);
     float height=last.height/v.height, top=(last.top+pitch)/v.height;
     bool focus=selector.mode!=Selector::Mode::Stock;
     static bool wasFocused=false;
@@ -78,7 +78,7 @@ void paint(const View& v) {
     }
     // The native rows overlap by the separator's height. Suppress the
     // divider on either edge of the current highlight.
-    if(!focus && v.cursor!=4) drawRect(x,top,width,1.f/v.height,0xffffff49);
+    if(!focus && v.cursor!=v.watchIndex) drawRect(x,top,width,1.f/v.height,0xffffff49);
     if(focus) drawRect(x,last.top/v.height,width,1.f/v.height,0xffffff49);
     art.load();
     int which=focus?1+selector.draft+(selector.mode==Selector::Mode::List?count:0):0;
