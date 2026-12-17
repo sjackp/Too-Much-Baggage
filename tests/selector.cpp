@@ -121,8 +121,10 @@ void checkView() {
     View v{};
     assert(inspect(base,c.address(),v) && v.cursor==4);
     titles[4].put(0x198,123u);
+    titles[2].put(0x198,124u);
     assert(!inspect(base,c.address(),v));
     titles[4].put(0x198,labels[4]);
+    titles[2].put(0x198,labels[2]);
     nodes[10].put(0x16c,4);
     assert(!inspect(base,c.address(),v));
     nodes[10].put(0x16c,5);
@@ -141,7 +143,12 @@ void checkView() {
     }
     rows[5].put(0x134,0x12345678u);
     assert(inspect(base,c.address(),v) && v.watchIndex==5 && v.jewelryIndex==4 && v.cursor==5);
+    // Unknown stock categories are accepted anywhere, also after Watches.
     titles[1].put(0x198,123u);
+    assert(inspect(base,c.address(),v));
+    for(unsigned i=0;i<6;i++) titles[i].put(0x198,i<5?labels[i]:456u);
+    assert(inspect(base,c.address(),v) && v.watchIndex==5 && v.lastLabel==456u);
+    for(unsigned i=0;i<6;i++) titles[i].put(0x198,700u+i);
     assert(!inspect(base,c.address(),v));
     c.put(0x48,uintptr_t(0));
     assert(!inspect(base,c.address(),v));
@@ -154,7 +161,10 @@ void checkPad() {
     auto press=[&](unsigned b){ ++p.sequence; return filter.apply(p,b); };
     assert(press(4)==4);
     pad::set(pad::Last);
-    assert(press(0)==0 && press(128)==0);
+    // No plugin row on screen: the game keeps its own button.
+    assert(press(0)==0 && press(128)==128 && press(0)==0);
+    shared().alive[1].store(GetTickCount64());
+    assert(press(128)==0 && pad::state.load()==(pad::Focus|1<<8));
     assert(pad::event.exchange(Key::None)==Key::Down);
     assert(filter.apply(p,128)==0 && press(128)==0);
     assert(press(4)==0 && pad::event.exchange(Key::None)==Key::Select);
@@ -172,7 +182,7 @@ void checkPreview(){
         bool busy=false, complete=false, bound=false, requested=false, visible=false, wrong=false;
         bool begin(Ped p,Hash h){ assert(p.a==1 && !hash);hash=h;return true;}
         bool poll(Object& o){if(!complete)return false;o={3,42};return true;}
-        bool matches(Object o,Hash h){return o.a==3 && h==hash && !wrong;}
+        bool matches(Object o,int i){return o.a==3 && isStyle(hash,i) && !wrong;}
         bool free(Ped){return !busy && !bound;}
         bool carried(Ped p,Object b){return p.a==1 && b.a==3 && bound;}
         void discard(Object o,bool issued){
@@ -197,12 +207,18 @@ void checkPreview(){
         assert(e.hash==appearances[i] && e.requested && !e.visible);
         e.bound=true;step(i);assert(e.visible && p.phase==Sample::Worn);
     }
-    step(0);assert(e.detached==15 && !e.hash);
+    step(0);assert(e.detached==count-1 && !e.hash);
     e.wrong=true;step(1);step(1);step(1);
     assert(!e.hash && p.phase==Sample::Failed && !e.requested);
     e.wrong=false;step(2);step(2);step(2);step(2);t+=2100;step(2);
-    assert(!e.hash && p.phase==Sample::Failed && e.detached==16);
-    puts("PASS: carry acknowledgement, 15 variants, mismatched appearance, occupied player, cancellation and timeout");
+    assert(!e.hash && p.phase==Sample::Failed && e.detached==count);
+    t+=200; step(0);
+    // A renamed bag gets one more attempt with its clothing item ID.
+    e.wrong=true; step(17); step(17); assert(e.hash==0x647726A8);
+    step(17); assert(!e.hash && p.phase==Sample::Delay);
+    e.wrong=false; step(17); step(17); assert(p.phase!=Sample::Failed && styleHash(17)==0x4EC99ED3);
+    useItemId[17]=false;
+    puts("PASS: carry acknowledgement, all variants, mismatched appearance, occupied player, cancellation and timeout");
 }
 // Map the runner as data only. Rebase the reader slot as Windows would.
 void checkRunner(const char* file) {
@@ -294,9 +310,61 @@ void checkOutfits() {
     settingsPath[0]=0;
     puts("PASS: separate outfit styles, character fallback, strap exclusion, reset and persistence");
 }
+void checkGloves() {
+    using namespace wardrobe;
+    wchar_t dir[MAX_PATH]{};
+    assert(GetTempPathW(MAX_PATH,dir) && GetTempFileNameW(dir,L"sbg",0,settingsPath));
+    auto outfit=[](std::initializer_list<std::pair<unsigned,unsigned>> gloves) {
+        Outfit o; o.add(0x70d4be6a,11); o.add(0xd7c6badd,12);
+        for(auto g:gloves) o.add(g.first,g.second);
+        return o;
+    };
+    const Outfit bare=outfit({}), stock=outfit({{0xeabe0032,7}}), modded=outfit({{0xeabe0032,9},{0xbf41715d,5},{0x8947a41c,6}});
+    assert(bare.id()==stock.id() && bare.id()==modded.id() && bare.legacyId()==bare.id());
+    assert(stock.legacyId()!=bare.id() && modded.legacyId()!=stock.legacyId());
+    auto see=[](Character& c,const Outfit& o) { c.outfit=0; c.overrideStyle=-1; lastLegacy=o.legacyId(); bindOutfit(c,o.id()); return c.style(); };
+    Character c=characters[1]; c.choice=2;
+    assert(writeChoice(c,stock.legacyId(),7));      // saved by 1.7 with gloves on
+    assert(see(c,stock)==7 && see(c,modded)==7 && see(c,bare)==7);
+    assert(readChoice(c,stock.legacyId())==7);      // left for a downgrade
+    saveOutfit(c,4);
+    assert(see(c,stock)==4);                        // newer choice wins
+    saveOutfit(c,0);
+    assert(see(c,stock)==2 && see(c,bare)==2);      // Default is not undone by the old key
+    Character d=characters[1]; d.choice=3;
+    assert(writeChoice(d,bare.id(),5) && see(d,stock)==5);
+    assert(DeleteFileW(settingsPath)); settingsPath[0]=0;
+    puts("PASS: gloves leave the outfit key unchanged, older keys carry over, newer choices win");
+}
+// Two plugins share one block: Stash Bags in slot 1, Gloves in slot 2.
+void checkRows() {
+    using namespace wardrobe;
+    View v{}; v.watchIndex=5; v.cursor=5;
+    auto beat=[&](int s){shared().alive[s].store(GetTickCount64());};
+    auto& route=pad::state;
+    bool mine=false;
+    pad::set(pad::Off); pad::event.store(Key::None);
+    beat(2); enter(v,mine);
+    assert(!mine && route.load()==pad::Last && nextSlot(1)==2 && previousSlot(2)==1);
+    route.store(pad::Focus|1<<8); pad::event.store(Key::Down);
+    assert(enter(v,mine)==Key::Down && mine);
+    leave(false,true,Key::Select); assert(route.load()==(pad::List|1<<8));
+    leave(true,false,Key::Down); assert(route.load()==(pad::Focus|2<<8));
+    pad::event.store(Key::Select);
+    assert(enter(v,mine)==Key::None && !mine && pad::event.load()==Key::Select);  // not ours to take
+    v.cursor=3; enter(v,mine); assert(route.load()==pad::Off); v.cursor=5;
+    route.store(pad::Focus|2<<8); shared().alive[2].store(0);
+    enter(v,mine); assert(!(route.load()>>8));                                    // the other plugin vanished
+    route.store(pad::Focus|1<<8); leave(true,false,Key::Down); assert(route.load()==pad::Last);
+    route.store(pad::Focus|1<<8); leave(true,false,Key::Up); assert(route.load()==pad::Last);
+    pad::set(pad::Off); pad::event.store(Key::None); shared().alive[1].store(0);
+    puts("PASS: two extra rows, one input owner, missing neighbour");
+}
 int main(int n,char** argv){
     checkStyle();
     checkOutfits();
+    checkGloves();
+    checkRows();
     {
         using namespace wardrobe::preview;
         Actor pool[4]{};
@@ -351,7 +419,7 @@ int main(int n,char** argv){
     assert(selector.mode==Selector::Mode::Focus);
     selector.step(4,0,Key::Select);
     selector.step(4,0,Key::Up);
-    assert(selector.draft==15);
+    assert(selector.draft==count-1);
     selector.step(4,0,Key::Down);
     assert(selector.draft==0);
     selector.step(4,0,Key::Back);

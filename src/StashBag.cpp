@@ -15,13 +15,26 @@ constexpr uint64_t kDuffleA = 0xCC8B2EC5037E818Dull;
 constexpr uint64_t kDuffleB = 0x419A2B6C5F4CEA18ull;
 constexpr uintptr_t kMissionFlagRva = 0x98F84A8;
 // Story script 08d17348 maps these appearance hashes to 15 catalog items
-// at 0xe4554. Numbers follow that script's order.
+// at 0xe4554. Numbers 01 to 15 follow that script's order. 16 to 19 are finished
+// duffels from the clothing tables that the script does not list. Append only:
+// saved choices are these numbers.
 constexpr Hash appearances[] = {
     0, 0x8BCE06CA, 0x8946555A, 0xF8B73437, 0xDDDB48F9, 0x8C3D09AD,
     0x5817D454, 0xF5E3E4FC, 0x49817119, 0x294AE535, 0x5F219A86,
     0x294BA8A9, 0xA491D273, 0x254666F5, 0xFAA79A62, 0x650002FE,
+    0xE53DDF16, 0x647726A8, 0x91B8F5D0, 0x8B03C78E,
 };
 constexpr int count = _countof(appearances);
+// Two of them are registered under a different ID than their clothing item.
+// The game's scripts use the registered one. Keep the item ID as a second try.
+constexpr struct { int style; Hash item; } itemIds[] = {{17, 0x4EC99ED3}, {18, 0x16C71334}};
+bool useItemId[count]{};
+Hash itemId(int style) {
+    for (const auto& entry : itemIds) if (entry.style == style) return entry.item;
+    return 0;
+}
+Hash styleHash(int style) { return useItemId[style] ? itemId(style) : appearances[style]; }
+bool isStyle(Hash hash, int style) { return hash && (hash == appearances[style] || hash == itemId(style)); }
 constexpr int kDefault = 0;
 constexpr uint64_t getAppearance = 0x24F3F576C9731D15ull;
 
@@ -139,11 +152,11 @@ void syncStyle(Character& character, Ped player, ULONGLONG now) {
     if (character.style() == kDefault && !character.resetPending) return;
     const bool changed = !(character.owner == player) || character.applied != character.style();
     if (character.owner == player && now < character.retryAt) return;
-    const Hash style = appearances[character.style()];
+    const Hash style = styleHash(character.style());
     const bool ok = vh::invoke<BOOL>(setPedStyle, player, style) != FALSE;
     if ((changed && !character.rejected) || character.rejected == ok) {
         char line[160];
-        std::snprintf(line, sizeof(line), "Stash Bag v6.3: %s ped style %02d (%08X) %s",
+        std::snprintf(line, sizeof(line), "Stash Bag 1.8: %s ped style %02d (%08X) %s",
                       character.name, character.style(), unsigned(style), ok ? "accepted" : "rejected");
         logLine(line);
     }
@@ -161,7 +174,7 @@ int carriedStyle(Ped player) {
     if (!isDuffle(bag)) return -1;
     const Hash hash = vh::invoke<Hash>(getAppearance, reinterpret_cast<Any>(&bag));
     for (int i = 1; i < count; ++i) {
-        if (appearances[i] == hash) return i;
+        if (isStyle(hash, i)) return i;
     }
     return 0;
 }
@@ -171,7 +184,7 @@ void observeBag(Character& character, Ped player) {
     if (style == character.lastBag) return;
     character.lastBag = style;
     char line[128];
-    std::snprintf(line, sizeof(line), "Stash Bag v6.3: %s requested=%02d carried=%d",
+    std::snprintf(line, sizeof(line), "Stash Bag 1.8: %s requested=%02d carried=%d",
                   character.name, character.style(), style);
     logLine(line);
 }
@@ -246,7 +259,7 @@ void run() {
     wardrobe::pad::start();
     keyboardHandlerRegister(keyboard);
     keyboardRegistered = true;
-    logLine("Stash Bag v6.3: character styles. Ctrl+Shift+G opens the menu.");
+    logLine("Stash Bag 1.8: character styles. Ctrl+Shift+G opens the menu.");
     int previous = -1;
     while (true) {
         const Input input = pendingInput;

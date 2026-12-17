@@ -30,8 +30,8 @@ struct Game {
         return task.begin(appearance,ENTITY::GET_ENTITY_COORDS(owner,TRUE));
     }
     bool poll(Object& result) { return task.poll(result); }
-    bool matches(Object bag,Hash style) {
-        return isDuffle(bag) && vh::invoke<Hash>(getAppearance,reinterpret_cast<Any>(&bag))==style;
+    bool matches(Object bag,int style) {
+        return isDuffle(bag) && isStyle(vh::invoke<Hash>(getAppearance,reinterpret_cast<Any>(&bag)),style);
     }
     bool free(Ped player) { return !exists(PED::_GET_FIRST_ENTITY_PED_IS_CARRYING(player)); }
     bool carried(Ped player,Object bag) { return PED::_GET_FIRST_ENTITY_PED_IS_CARRYING(player)==bag; }
@@ -62,6 +62,13 @@ struct Sample {
     int index=0;
     ULONGLONG since=0;
     bool cancelled=false;
+    bool secondTry(ULONGLONG now) {
+        if(!itemId(index) || useItemId[index]) return false;
+        useItemId[index]=true;
+        since=now;
+        logLine("Stash Bag: trying this style's clothing item ID");
+        return true;
+    }
     template<class Engine> void update(Engine& e,Ped player,int style,ULONGLONG now) {
         bool changed=style!=index || owner!=player;
         if(phase==Creating) {
@@ -77,9 +84,9 @@ struct Sample {
                 if(bag.valid()) e.discard(bag,false);
                 *this={}; return;
             }
-            if(!bag.valid() || !e.matches(bag,appearances[index]) || !e.free(owner)) {
+            if(!bag.valid() || !e.matches(bag,index) || !e.free(owner)) {
                 if(bag.valid()) e.discard(bag,false);
-                bag={}; phase=Failed;
+                bag={}; phase=secondTry(now)?Delay:Failed;
                 logLine("Stash Bag: preview creation failed, appearance mismatch or occupied"); return;
             }
             e.prepare(bag);
@@ -97,7 +104,7 @@ struct Sample {
         if(phase==Delay) {
             if(now-since<160 || !e.free(owner)) return;
             since=now;
-            phase=e.begin(owner,appearances[index])?Creating:Failed;
+            phase=e.begin(owner,styleHash(index))?Creating:secondTry(now)?Delay:Failed;
             logLine(phase==Creating?"Stash Bag: creating temporary catalog bag":"Stash Bag: catalog request failed");
             return;
         }
@@ -107,7 +114,7 @@ struct Sample {
                 logLine("Stash Bag: carry config timeout or occupied"); return;
             }
             if(!e.ready(bag)) return;
-            if(!e.matches(bag,appearances[index])) {
+            if(!e.matches(bag,index)) {
                 e.discard(bag,false); bag={}; phase=Failed;
                 logLine("Stash Bag: preview lost its catalog identity"); return;
             }
@@ -118,7 +125,7 @@ struct Sample {
             if(phase==Binding) {
                 e.reveal(bag); phase=Worn;
                 char msg[96];
-                std::snprintf(msg,sizeof(msg),"Stash Bag: game reports carrying preview %02d (%08X)",index,unsigned(appearances[index]));
+                std::snprintf(msg,sizeof(msg),"Stash Bag: game reports carrying preview %02d (%08X)",index,unsigned(styleHash(index)));
                 logLine(msg);
             }
         } else if(phase==Worn || now-since>2000 || !e.free(owner)) {

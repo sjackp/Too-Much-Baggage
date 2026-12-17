@@ -1,11 +1,12 @@
 param([string]$Destination)
+$count=20 # Default and 19 styles
 Add-Type -AssemblyName System.Drawing
 $null=New-Item -ItemType Directory -Path $Destination -Force
 $font=[Drawing.Font]::new('Segoe UI',54,[Drawing.FontStyle]::Regular,[Drawing.GraphicsUnit]::Pixel)
 $ink=[Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(37,37,51))
 $format=[Drawing.StringFormat]::GenericTypographic.Clone()
 $format.LineAlignment=[Drawing.StringAlignment]::Center
-for($i=-1;$i -lt 32;$i++){
+for($i=-1;$i -lt 2*$count;$i++){
     $bmp=[Drawing.Bitmap]::new(976,128)
     $g=[Drawing.Graphics]::FromImage($bmp)
     $g.TextRenderingHint=[Drawing.Text.TextRenderingHint]::AntiAliasGridFit
@@ -25,8 +26,8 @@ for($i=-1;$i -lt 32;$i++){
     $format.Alignment=[Drawing.StringAlignment]::Near
     $g.DrawString('Stash Bags',$font,$brush,[Drawing.RectangleF]::new(32, -2, 650,128),$format)
     if($i -ge 0) {
-        $value=if($i%16){'{0:00} / 15' -f ($i%16)} else {'Default'}
-        if($i -ge 16){$value="<  $value  >"}
+        $value=if($i%$count){'{0:00} / {1:00}' -f ($i%$count),($count-1)} else {'Default'}
+        if($i -ge $count){$value="<  $value  >"}
         $format.Alignment=[Drawing.StringAlignment]::Far
         $g.DrawString($value,$font,$brush,[Drawing.RectangleF]::new(478,-2,466,128),$format)
     }

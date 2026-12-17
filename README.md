@@ -1,8 +1,18 @@
-# Too Much Baggage – Stash Bag Customization
+# Too Much Baggage
 
-Choose how newly created stash bags look.
+*Mods that feel like they belong.*
 
-Choose the appearance of new stash bags for Jason and Lucia, with a preview at wardrobes and a separate selection for each outfit.
+Version 1.8.0 · [Changelog](CHANGELOG.md)
+
+Preview 19 stash bag appearances under Accessories in the wardrobe.
+
+Jason and Lucia can each save a different choice for every outfit.
+
+## Version 1.8
+
+- Four more finished duffels: 16 red and black, 17 dark brown and tan, 18 black and brown, 19 all black. Styles 01 to 15 and saved choices are unchanged.
+- Works next to Glove Compartment: both rows appear under Accessories.
+- Changing gloves no longer changes which bag an outfit remembers. Choices saved by 1.7 carry over.
 
 ## Version 1.7
 
@@ -24,7 +34,7 @@ The mod creates `StashBag.ini` beside the plugin when you save selections. Keep 
 
 ## Choosing a bag
 
-At a wardrobe, open **Accessories**. If Stash Bags is missing, switch to **Footwear** with L1 and back to **Accessories** with R1. Highlight **Watches**, then press Down on the D-pad to reach **Stash Bags**. Press Cross or your controller's equivalent to edit. Use Left and Right to browse the 15 appearances, then press Cross to save or Circle to cancel. Press Up to return to Watches.
+At a wardrobe, open **Accessories**. If Stash Bags is missing, switch to **Footwear** with L1 and back to **Accessories** with R1. Highlight **Watches**, then press Down on the D-pad to reach **Stash Bags**. Press Cross or your controller's equivalent to edit. Use Left and Right to browse the 19 appearances, then press Cross to save or Circle to cancel. Press Up to return to Watches.
 
 The preview uses a temporary bag on the wardrobe character. Existing carried items can prevent a preview from appearing. Selecting **Default** clears the outfit-specific choice and uses the character's fallback style.
 
@@ -45,3 +55,13 @@ Close the game, then remove `StashBag.asi` and the `StashBagUI` folder from the 
 ## Credits
 
 Uses ViceHook and MinHook. Clothing category information is based on Kerosene. Their license texts are included.
+
+## Building from source
+
+Run `.\Build.ps1 -Tools .\tools` in PowerShell with these paths under `tools`.
+
+- `zig-0.17.1/zig-x86_64-windows-0.17.1/zig.exe`
+- `ViceHook-0.3.2/SDK` with `inc` and `lib`
+- `minhook-v1.3.3` with `include` and `src`
+
+The plugin and generated UI folder appear under `build`. See [LICENSE](LICENSE) for licensing.

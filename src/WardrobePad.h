@@ -6,12 +6,14 @@ using Read = bool (*)(const Reading*,State*);
 Read original=nullptr;
 void* target=nullptr;
 enum Route : int { Off, Last, Focus, List };
-std::atomic<int> route{Off};
-std::atomic<ULONGLONG> expiry{0};
-std::atomic<Key> event{Key::None};
-void set(Route r) {
+auto& state=shared().state;
+auto& expiry=shared().expiry;
+auto& event=shared().event;
+auto& recent=shared().recent;
+auto& serial=shared().serial;
+void set(Route r,int slot=0) {
     if(r!=Off) expiry.store(GetTickCount64()+400);
-    route.store(r);
+    state.store(r | slot<<8);
 }
 struct Filter {
     unsigned held=0, masked=0;
@@ -24,20 +26,25 @@ struct Filter {
             if (masked) return buttons;
             *this={}; device=packet.device;
         }
-        const int r=route.load();
+        const int now=state.load(), r=now&255;
         if(GetTickCount64()>expiry.load()) masked=0;
         else if(packet.timestamp<stamp || (packet.timestamp==stamp && packet.sequence<=sequence))
             return buttons & ~((r==Focus || r==List)?0x3ccu:masked);
         stamp=packet.timestamp;
         sequence=packet.sequence;
         unsigned edge=buttons & ~held;
+        if((held^buttons)&0x3c0) shared().heldAt.store(GetTickCount64());
         held=buttons;
+        shared().held.store(buttons&0x3c0);
         masked &= buttons;
         if (r==Off || GetTickCount64()>expiry.load()) return buttons & ~masked;
         if (r==Last && (edge&128)) {
-            route.store(Focus);
-            event.store(Key::Down);
-            masked |= buttons & 0x3cc;
+            const int first=nextSlot(0);
+            int was=now;
+            if(first && state.compare_exchange_strong(was,Focus | first<<8)) {
+                event.store(Key::Down);
+                masked |= buttons & 0x3cc;
+            }
         } else if (r==Focus || r==List) {
             masked |= buttons & 0x3cc;
             Key k=edge&8?Key::Back:edge&4?Key::Select:edge&64?Key::Up:
@@ -59,8 +66,6 @@ bool read(const Reading* packet,State* out) {
 }
 // Watch shop controllers as they are constructed. Verify the full live
 // Accessories path before accepting any address, including recycled ones.
-std::atomic<Addr> recent[128]{};
-std::atomic<unsigned> serial{0};
 using Construct=Addr (*)(Addr);
 Construct construct=nullptr;
 void* factory=nullptr;
@@ -88,14 +93,14 @@ void* gamepadReader(Addr exe) {
     }
     return nullptr;
 }
-void start() {
+bool hook() {
     auto fn=gamepadReader(Addr(GetModuleHandleW(nullptr)));
-    if(!fn) { logLine("Stash Bag: incompatible GameInput build, wardrobe disabled"); return; }
-    if(MH_Initialize()!=MH_OK) { logLine("Stash Bag: hook initialization failed"); return; }
+    if(!fn) { logLine(ROW_LOG ": incompatible GameInput build, wardrobe disabled"); return false; }
+    if(MH_Initialize()!=MH_OK) { logLine(ROW_LOG ": hook initialization failed"); return false; }
     if(MH_CreateHook(fn,reinterpret_cast<void*>(read),reinterpret_cast<void**>(&original))!=MH_OK ||
-        MH_EnableHook(fn)!=MH_OK) { MH_Uninitialize(); logLine("Stash Bag: GameInput unavailable"); return; }
+        MH_EnableHook(fn)!=MH_OK) { MH_Uninitialize(); logLine(ROW_LOG ": GameInput unavailable"); return false; }
     target=fn;
-    logLine("Stash Bag: GameInput ready");
+    logLine(ROW_LOG ": GameInput ready");
     constexpr unsigned char ctor[]={0x56,0x57,0x48,0x83,0xec,0x28,0x48,0x89,0xce,0xe8,0x42,0xe0,0xd5,0xff,0x48,0x8d};
     unsigned char bytes[sizeof(ctor)]{};
     auto address=reinterpret_cast<void*>(Addr(getGameBase())+0x1a3f430);
@@ -103,16 +108,38 @@ void start() {
         MH_CreateHook(address,reinterpret_cast<void*>(created),reinterpret_cast<void**>(&construct))==MH_OK &&
         MH_EnableHook(address)==MH_OK) {
         factory=address;
-        logLine("Stash Bag: menu controller tracking ready");
+        shared().factory.store(1);
+        logLine(ROW_LOG ": menu controller tracking ready");
     }
+    return true;
+}
+// The first plugin to get here hooks for both. If it is ever unloaded, the
+// other one takes over on its next call.
+bool start() {
+    static bool failed=false;
+    auto& s=shared();
+    s.registered.fetch_or(1u<<ROW_SLOT);
+    if(s.ready.load()) return true;
+    if(failed) return false;
+    static char self;
+    Addr none=0;
+    if(!s.host.compare_exchange_strong(none,Addr(&self))) return false;
+    if(hook()) { s.ready.store(1); return true; }
+    failed=true;
+    s.host.store(0);
+    return false;
 }
 void stop() {
+    shared().alive[ROW_SLOT].store(0);
     if(target) {
         set(Off);
+        shared().ready.store(0);
+        shared().factory.store(0);
         if(factory) MH_DisableHook(factory);
         MH_DisableHook(target);
         MH_Uninitialize();
-        target=nullptr;
+        target=factory=nullptr;
+        shared().host.store(0);
     }
 }
 }

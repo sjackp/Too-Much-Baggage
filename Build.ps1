@@ -1,10 +1,11 @@
+param([string]$Tools = (Join-Path $PSScriptRoot '..\..\tools'))
 $ErrorActionPreference = 'Stop'
-$zig = Join-Path $PSScriptRoot '..\tools\zig-0.17.1\zig-x86_64-windows-0.17.1\zig.exe'
-$sdk = Join-Path $PSScriptRoot '..\tools\ViceHook-0.3.2\SDK'
+$zig = Join-Path $Tools 'zig-0.17.1\zig-x86_64-windows-0.17.1\zig.exe'
+$sdk = Join-Path $Tools 'ViceHook-0.3.2\SDK'
 $build = New-Item -ItemType Directory -Force -Path (Join-Path $PSScriptRoot 'build')
 $env:ZIG_LOCAL_CACHE_DIR = Join-Path $build.FullName 'zig-cache'
 $output = Join-Path $build.FullName 'StashBag.asi'
-$mh = Join-Path $PSScriptRoot '..\tools\minhook-v1.3.3'
+$mh = Join-Path $Tools 'minhook-v1.3.3'
 $objects = foreach ($unit in 'buffer','hook','trampoline','hde/hde64') {
     $obj = Join-Path $build.FullName ((Split-Path $unit -Leaf) + '.obj')
     & $zig cc -target x86_64-windows-gnu -O2 -c (Join-Path $mh "src/$unit.c") -o $obj
@@ -17,3 +18,4 @@ $objects = foreach ($unit in 'buffer','hook','trampoline','hde/hde64') {
 if ($LASTEXITCODE -ne 0) { throw 'Stash Bag build failed' }
 & (Join-Path $PSScriptRoot 'Rows.ps1') -Destination (Join-Path $build.FullName 'StashBagUI')
 Get-FileHash -LiteralPath $output
+
