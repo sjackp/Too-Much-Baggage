@@ -1,7 +1,5 @@
 # Too Much Baggage
 
-*Mods that feel like they belong.*
-
 Version 1.8.0 · [Changelog](CHANGELOG.md)
 
 Preview 19 stash bag appearances under Accessories in the wardrobe.
