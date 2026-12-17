@@ -2,7 +2,7 @@
 
 *Mods that feel like they belong.*
 
-Version 1.8.0 · [Changelog](CHANGELOG.md)
+Version 1.9 · [Changelog](CHANGELOG.md)
 
 Preview 19 stash bag appearances under Accessories in the wardrobe.
 
@@ -22,7 +22,7 @@ Fixes wardrobe detection on saves with an additional stock Accessories category.
 
 - GTA VI Xbox build 1.0.2.1, game build 1794606036, running through Vodka.
 - ViceHook installed and working. This download does not include ViceHook or Vodka.
-- A supported Vodka build for wardrobe controller input. If the wardrobe entry does not appear, check ViceHook.log for an incompatible GameInput build.
+- A supported Vodka GameInput build is needed for controller navigation. Keyboard navigation is available without a controller or recognized GameInput build.
 
 ## Installation
 
@@ -65,3 +65,7 @@ Run `.\Build.ps1 -Tools .\tools` in PowerShell with these paths under `tools`.
 - `minhook-v1.3.3` with `include` and `src`
 
 The plugin and generated UI folder appear under `build`. See [LICENSE](LICENSE) for licensing.
+
+## Keyboard wardrobe controls
+
+With Watches highlighted in Accessories, press Down to reach the added rows. Use Enter to open or save, the arrow keys to browse, and Esc or Backspace to go back. If both wardrobe mods are installed, use the keyboard-enabled builds together.
