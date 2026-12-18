@@ -1,6 +1,6 @@
 # Too Much Baggage
 
-Version 1.9 · [Changelog](CHANGELOG.md)
+Version 1.9.3 · [Changelog](CHANGELOG.md)
 
 Preview 19 stash bag appearances under Accessories in the wardrobe.
 
