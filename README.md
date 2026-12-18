@@ -4,11 +4,7 @@
 
 Preview 19 stash bag appearances in the wardrobe and save a choice for each of Jason and Lucia’s outfits.
 
-[**Download**](https://github.com/sjackp/Too-Much-Baggage/releases/latest) ·
-[Install](#install) ·
-[Guide](GUIDE.md) ·
-[Report a problem](#report-a-problem) ·
-[Changelog](CHANGELOG.md)
+[**Download**](https://github.com/sjackp/Too-Much-Baggage/releases/latest) · [Discord](https://discord.gg/H2VmPuv2kh) · [Fluxer](https://fluxer.gg/Z0qk4uIE) · [Install](#install) · [Guide](GUIDE.md) · [Report a problem](#report-a-problem) · [Changelog](CHANGELOG.md)
 
 </div>
 
