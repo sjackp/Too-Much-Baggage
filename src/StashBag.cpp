@@ -156,7 +156,7 @@ void syncStyle(Character& character, Ped player, ULONGLONG now) {
     const bool ok = vh::invoke<BOOL>(setPedStyle, player, style) != FALSE;
     if ((changed && !character.rejected) || character.rejected == ok) {
         char line[160];
-        std::snprintf(line, sizeof(line), "Stash Bag 1.9.3: %s ped style %02d (%08X) %s",
+        std::snprintf(line, sizeof(line), "Stash Bag 1.9.4: %s ped style %02d (%08X) %s",
                       character.name, character.style(), unsigned(style), ok ? "accepted" : "rejected");
         logLine(line);
     }
@@ -184,7 +184,7 @@ void observeBag(Character& character, Ped player) {
     if (style == character.lastBag) return;
     character.lastBag = style;
     char line[128];
-    std::snprintf(line, sizeof(line), "Stash Bag 1.9.3: %s requested=%02d carried=%d",
+    std::snprintf(line, sizeof(line), "Stash Bag 1.9.4: %s requested=%02d carried=%d",
                   character.name, character.style(), style);
     logLine(line);
 }
@@ -259,7 +259,7 @@ void run() {
     wardrobe::pad::start();
     keyboardHandlerRegister(keyboard);
     keyboardRegistered = true;
-    logLine("Stash Bag 1.9.3: character styles. Ctrl+Shift+G opens the menu.");
+    logLine("Stash Bag 1.9.4: character styles. Ctrl+Shift+G opens the menu.");
     int previous = -1;
     while (true) {
         const Input input = pendingInput;
