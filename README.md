@@ -22,7 +22,7 @@ Preview 19 stash bag appearances in the wardrobe and save a choice for each of J
 2. Copy `StashBag.asi` and the entire `StashBagUI` folder into the `mods` folder beside `ViceHook.dll`.
 3. Start the game and load a save.
 
-To update, replace the plugin and UI folder and keep `StashBag.ini` to preserve your choices. If you use both wardrobe mods, pair Too Much Baggage 1.9.4 with [Glove Compartment 1.2.2](https://github.com/sjackp/glove-compartment/releases/tag/v1.2.2).
+To update, replace the plugin and UI folder and keep `StashBag.ini` to preserve your choices. If you use both wardrobe mods, pair Too Much Baggage 1.9.5 with [Glove Compartment 1.2.3](https://github.com/sjackp/glove-compartment/releases/tag/v1.2.3).
 
 ## Use it in the wardrobe
 
