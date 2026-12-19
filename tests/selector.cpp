@@ -310,6 +310,34 @@ void checkOutfits() {
     settingsPath[0]=0;
     puts("PASS: separate outfit styles, character fallback, strap exclusion, reset and persistence");
 }
+void checkExtras() {
+    using namespace wardrobe;
+    assert(isExtra(0xd49a5421) && isExtra(0xf8bb65be) && isExtra(0xb82d0dba) && isExtra(0xbcc9a791) && !isExtra(0x70d4be6a) && !isExtra(0x485ee834));
+    wchar_t dir[MAX_PATH]{};
+    assert(GetTempPathW(MAX_PATH,dir) && GetTempFileNameW(dir,L"sbx",0,settingsPath));
+    lastLegacy=0;
+    auto see=[](Character& c,uint64_t id,uint64_t hatless,uint64_t rest) {
+        c.outfit=0; c.overrideStyle=-1; lastHatless=hatless; lastRest=rest; bindOutfit(c,id); return c.style(); };
+    Character c=characters[1]; c.choice=2;
+    // Saved by 1.9.5 while wearing a jacket: armor then takes the jacket off.
+    assert(writeChoice(c,100,7) && see(c,100,100,50)==7 && readChoice(c,50)==7);
+    assert(see(c,101,101,50)==7);
+    // The preview wears shades, the player does not and has an older choice.
+    assert(writeChoice(c,200,3));
+    see(c,201,201,200); saveOutfit(c,9);
+    lastHatless=202; lastRest=60;
+    assert(settle(c,202,1000) && settle(c,202,2000));   // other clothes
+    lastHatless=lastRest=200;
+    assert(!settle(c,200,2100) && c.style()==9 && readChoice(c,200)==9 && !c.commitRest);
+    see(c,201,201,200); saveOutfit(c,0);
+    assert(settle(c,200,10000));                        // too early
+    assert(!settle(c,200,10300) && c.style()==2);       // Default included
+    saveOutfit(c,4);
+    assert(settle(c,0,20000) && !settle(c,0,26000) && !c.commitRest);
+    assert(DeleteFileW(settingsPath)); settingsPath[0]=0;
+    lastRest=lastHatless=0;
+    puts("PASS: extras keep the choice, older keys carry over, wardrobe exit applies the confirmed one");
+}
 void checkGloves() {
     using namespace wardrobe;
     wchar_t dir[MAX_PATH]{};
@@ -364,6 +392,7 @@ int main(int n,char** argv){
     checkStyle();
     checkOutfits();
     checkGloves();
+    checkExtras();
     checkRows();
     {
         using namespace wardrobe::preview;

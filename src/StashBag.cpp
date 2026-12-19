@@ -2,6 +2,11 @@
 #include <intrin.h>
 #include <array>
 #include <atomic>
+#include <initializer_list>
+#ifdef STASHBAG_TRACE_OUTFIT
+#include <map>
+#include <string>
+#endif
 #include "MinHook.h"
 #include <cstdio>
 #include "main.h"
@@ -56,6 +61,9 @@ struct Character {
     int lastBag = -2;
     uint64_t outfit=0;
     int overrideStyle=-1;
+    uint64_t commitRest=0;  // confirmed in the wardrobe, not yet seen on the player
+    int commitStyle=0;
+    ULONGLONG commitUntil=0;
     int style() const { return overrideStyle<0?choice:overrideStyle; }
     void refresh() {
         resetPending=style()==0 && applied>0;
@@ -95,11 +103,14 @@ bool readGame(uintptr_t rva, T& out) {
                                      &out, sizeof(out), &bytes) && bytes == sizeof(out);
 }
 
+bool gameplayVisible() {
+    return !STREAMING::IS_PLAYER_SWITCH_IN_PROGRESS() &&
+           CAM::IS_SCREEN_FADED_IN() && CAM::IS_GAMEPLAY_CAM_RENDERING();
+}
+
 bool freeRoam() {
     uint8_t mission = 0;
-    return readGame(kMissionFlagRva, mission) && mission == 0 &&
-           !STREAMING::IS_PLAYER_SWITCH_IN_PROGRESS() &&
-           CAM::IS_SCREEN_FADED_IN() && CAM::IS_GAMEPLAY_CAM_RENDERING();
+    return readGame(kMissionFlagRva, mission) && mission == 0 && gameplayVisible();
 }
 
 void loadSettings() {
@@ -156,7 +167,7 @@ void syncStyle(Character& character, Ped player, ULONGLONG now) {
     const bool ok = vh::invoke<BOOL>(setPedStyle, player, style) != FALSE;
     if ((changed && !character.rejected) || character.rejected == ok) {
         char line[160];
-        std::snprintf(line, sizeof(line), "Stash Bag 1.9.5: %s ped style %02d (%08X) %s",
+        std::snprintf(line, sizeof(line), "Stash Bag 1.9.6: %s ped style %02d (%08X) %s",
                       character.name, character.style(), unsigned(style), ok ? "accepted" : "rejected");
         logLine(line);
     }
@@ -184,7 +195,7 @@ void observeBag(Character& character, Ped player) {
     if (style == character.lastBag) return;
     character.lastBag = style;
     char line[128];
-    std::snprintf(line, sizeof(line), "Stash Bag 1.9.5: %s requested=%02d carried=%d",
+    std::snprintf(line, sizeof(line), "Stash Bag 1.9.6: %s requested=%02d carried=%d",
                   character.name, character.style(), style);
     logLine(line);
 }
@@ -259,7 +270,7 @@ void run() {
     wardrobe::pad::start();
     keyboardHandlerRegister(keyboard);
     keyboardRegistered = true;
-    logLine("Stash Bag 1.9.5: character styles. Ctrl+Shift+G opens the menu.");
+    logLine("Stash Bag 1.9.6: character styles. Ctrl+Shift+G opens the menu.");
     int previous = -1;
     while (true) {
         const Input input = pendingInput;
@@ -273,6 +284,17 @@ void run() {
             WAIT(0);
             continue;
         }
+        // Also in a mission: the Chapter 3 safehouse wardrobe is one.
+        bool settling = false;
+        if (active >= 0 && characters[active].commitRest && gameplayVisible()) {
+            auto& character = characters[active];
+            const ULONGLONG now = GetTickCount64();
+            settling = wardrobe::settle(character, wardrobe::readOutfit(player), now);
+            if (!settling) syncStyle(character, player, now);
+        }
+#ifdef STASHBAG_TRACE_OUTFIT
+        if (exists(player) && gameplayVisible()) wardrobe::readOutfit(player);
+#endif
         if (!freeRoam()) {
             menuOpen = false;
             previous = -1;
@@ -293,8 +315,10 @@ void run() {
                 character.retryAt = 0;
                 character.lastBag = -2;
             }
-            wardrobe::trackOutfit(character,player,previous!=active);
-            syncStyle(character, player, GetTickCount64());
+            if (!settling) {
+                wardrobe::trackOutfit(character,player,previous!=active);
+                syncStyle(character, player, GetTickCount64());
+            }
             observeBag(character, player);
         }
         previous = active;

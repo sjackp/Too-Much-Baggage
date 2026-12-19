@@ -35,7 +35,34 @@ struct Outfit {
     uint64_t id() const { return hash(parts,n); }
     uint64_t legacyId() const { return hash(legacy,ln); }
 };
-uint64_t lastLegacy=0,lastRest=0;  // lastRest: the key without any hat, shared by the hat on and off
+// lastRest: the key without extras, so putting one on or off keeps the outfit.
+// lastHatless: the key without the hat only, the fallback 1.9.5 and earlier saved.
+uint64_t lastLegacy=0,lastRest=0,lastHatless=0;
+bool isHat(unsigned cat) { return cat==0x9925c067u || cat==0xb8f8d0aeu; }
+// Extras go on and off outside the outfit: the wardrobe copy can wear shades the player does not, and armor or
+// a mask comes on in play. Seen live: hats, shades, a mask and body armor, headgear. Same list as Glove Compartment.
+bool isExtra(unsigned cat) {
+    for(unsigned c:{0x9925c067u,0x1d79b81cu,0xf9c3eb12u,0xb8f8d0aeu,  // hats
+                    0xd49a5421u,0xbe054c73u,0x1c1dd8ceu,              // shades
+                    0x7505ef42u,0xad29236eu,0xd06bd5b2u,              // masks
+                    0xf8bb65beu,                                      // body armor
+                    0xbcc9a791u,                                      // headgear
+                    0xb82d0dbau})  // jacket: armor takes Lucia's off and leaves it off
+        if(cat==c) return true;
+    return false;
+}
+#ifdef STASHBAG_TRACE_OUTFIT
+// Diagnostic only: the clothing pieces behind each key, once per ped body and change.
+void traceOutfit(unsigned body,uint64_t fp,uint64_t rest,const std::string& pieces) {
+    static std::map<unsigned,uint64_t> seen;
+    if(seen[body]==fp) return;
+    seen[body]=fp;
+    char head[160];
+    std::snprintf(head,sizeof(head),"Stash Bag TRACE body %08X: key %016llX rest %016llX",body,(unsigned long long)fp,(unsigned long long)rest);
+    logLine(head);
+    for(size_t at=0;at<pieces.size();at+=180) logLine(("Stash Bag TRACE  "+pieces.substr(at,180)).c_str());
+}
+#endif
 uint64_t readOutfit(Ped actor) {
     static const bool ok=[] {
         uint64_t s;
@@ -55,23 +82,36 @@ uint64_t readOutfit(Ped actor) {
     // Hiding the hat takes its piece out of the list, but it is still part of the outfit: keep counting it
     // while nothing else about the clothes changed. One entry per ped body.
     static struct { unsigned id,cat,item; uint64_t rest; } hats[4];
-    Outfit result,rest;
+    Outfit result,hatless,bare;
+#ifdef STASHBAG_TRACE_OUTFIT
+    std::string pieces;
+#endif
     unsigned hat=0,hatCat=0;
     for(unsigned j=0;j<n;++j) {
         Addr block=value<Addr>(m+360+(j/3)*8);
         Addr item=block?value<Addr>(block+(j%3)*40):0;
         unsigned fields[2];
         if(!item || !copy(item+80,fields) || !result.add(fields[1],fields[0])) return 0;
-        if(fields[1]==0x9925c067 || fields[1]==0xb8f8d0ae) { hat=fields[0]; hatCat=fields[1]; } else rest.add(fields[1],fields[0]);
+        if(isHat(fields[1])) { hat=fields[0]; hatCat=fields[1]; }
+        else { hatless.add(fields[1],fields[0]); if(!isExtra(fields[1])) bare.add(fields[1],fields[0]); }
+#ifdef STASHBAG_TRACE_OUTFIT
+        char pair[24];
+        std::snprintf(pair,sizeof(pair)," %08X:%08X",fields[1],fields[0]);
+        pieces+=pair;
+#endif
     }
     auto* mem=&hats[0];
     for(auto& h:hats) { if(h.id==id) { mem=&h; break; } if(!h.id && mem->id) mem=&h; }
     if(mem->id!=id) { mem->id=id; mem->item=0; }
-    if(hat) { mem->cat=hatCat; mem->item=hat; mem->rest=rest.id(); }
-    else if(mem->item && mem->rest==rest.id()) { if(!result.add(mem->cat,mem->item)) return 0; }
+    if(hat) { mem->cat=hatCat; mem->item=hat; mem->rest=hatless.id(); }
+    else if(mem->item && mem->rest==hatless.id()) { if(!result.add(mem->cat,mem->item)) return 0; }
     else mem->item=0;
     lastLegacy=result.legacyId();
-    lastRest=rest.id();
+    lastRest=bare.id();
+    lastHatless=hatless.id();
+#ifdef STASHBAG_TRACE_OUTFIT
+    traceOutfit(id,result.id(),lastRest,pieces);
+#endif
     return result.id();
 }
 int readChoice(const Character& c,uint64_t id) {
@@ -98,7 +138,10 @@ void bindOutfit(Character& c,uint64_t id) {
             v=readChoice(c,lastLegacy);
             if(v>0 && writeChoice(c,id,v)) logLine("Stash Bag: carried an older saved choice over to this outfit");
         }
-        if(v<0 && lastRest && lastRest!=id) v=readChoice(c,lastRest);  // a hat on or off is the same outfit
+        if(v<0 && lastHatless && lastHatless!=id) v=readChoice(c,lastHatless);
+        if(v<0 && lastRest && lastRest!=id) v=readChoice(c,lastRest);  // an extra on or off is the same outfit
+        // A choice saved before an item counted as an extra: keep it for when the extra comes off.
+        if(v>=0 && lastRest && lastRest!=id && readChoice(c,lastRest)<0) writeChoice(c,lastRest,v);
         if(v>0) c.overrideStyle=v;
     }
     if(before!=c.style()) c.refresh();
@@ -112,9 +155,30 @@ void saveOutfit(Character& c,int style) {
         showNotification("Stash Bag: could not save outfit style.");
         return;
     }
+    if(lastHatless && lastHatless!=c.outfit) writeChoice(c,lastHatless,style);
     if(lastRest && lastRest!=c.outfit) writeChoice(c,lastRest,style);
+    c.commitRest=lastRest; c.commitStyle=style; c.commitUntil=0;
     c.overrideStyle=style?style:-1;
     c.refresh();
+}
+// After the wardrobe closes the player may wear other extras than the preview, with an older
+// choice of their own: the confirmed one goes there too. True while still waiting.
+bool settle(Character& c,uint64_t id,ULONGLONG now) {
+    if(!c.commitRest) return false;
+    if(!c.commitUntil) c.commitUntil=now+6000;
+    if(now>=c.commitUntil) {
+        logLine("Stash Bag: wardrobe exit outfit did not match the confirmed one");
+        c.commitRest=0;
+        return false;
+    }
+    if(!id || lastRest!=c.commitRest || now<c.commitUntil-5750) return true;
+    writeChoice(c,id,c.commitStyle);
+    if(lastHatless && lastHatless!=id) writeChoice(c,lastHatless,c.commitStyle);
+    c.outfit=0;
+    bindOutfit(c,id);
+    c.commitRest=0;
+    logLine("Stash Bag: wardrobe exit choice applied on player");
+    return false;
 }
 void trackOutfit(Character& c,Ped actor,bool force) {
     static ULONGLONG next=0;

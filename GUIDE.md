@@ -17,9 +17,15 @@
 | Vodka 18 Dec 2026 update (`6B234131`) | 0.14.2 | ✅ | ✅ | ✅ Tested by author | 2026-12-18 |
 | Vodka, earlier builds ² | 0.13.0, 0.14.0, 0.14.2 | ✅ | ✅ | ✅ Tested by author with 1.9.3 | 2026-12-18 |
 | Vodka, other builds (including RDNA builds) | 0.3.2 or newer | should work | should work | ⚪ Untested. Send logs if the `GameInput` line says unavailable | – |
-| AmericasLauncher / LarpCity, larp, VIctory | 0.3.2 or newer | should work | ❌ keyboard only | ⚪ Untested. Send logs if not | – |
+| Vodka 0.8.1 (runtime PE timestamp `6B261629`) | 0.19.0 | See test notes | See test notes | Author tested this mod individually | 2026-12-19 |
+| CNF Larp Community v1.4-rc.2 (`d659cb9a8f76`) through Americas Launcher ⁴ | 0.19.0 | See test notes | See test notes | Author tested this mod individually | 2026-12-19 |
+| VIctory and other larp builds | 0.3.2 or newer | should work | Depends on the runner and ViceHook | Untested with 1.9.6 | – |
 
 ² Builds listed in the mod: PE timestamp `6B1B6AAC`, `6B1D04ED` or `6B1DABC2`. Only `6B1DABC2` was tested, with 1.9.3. The log line above is the easy way to check any build.
+
+The author confirmed that the final release build, including the headgear fix, worked on both runners with ViceHook 0.19.0 (release `5a42e27`).
+
+⁴ Controller support needs LARP to read the pad through SDL; the log then shows `LARP SDL pad filter ready` instead of `GameInput ready`. Tested with a DualSense after copying the runner's `bin\sdl\SDL3.dll` to `bin\SDL3.dll`; `play.log` then reports SDL3 input. Without that the runner reads the controller directly and the menu may skip rows. This copy turns off DualSense adaptive triggers and light bar effects.
 
 ## Install
 
@@ -52,7 +58,7 @@ Press **Ctrl+Shift+G** to open the fallback selector. Up and Down choose Jason o
 
 ### How choices are matched
 
-The mod saves a separate choice for each recognised combination of clothing and accessories. Identical combinations share a choice, even when saved as different outfits. Changing a recognised item can select a different choice. Looks that differ only in unrecognised items can share a choice. Bag and strap pieces, and gloves since 1.8, are left out of matching, so changing gloves doesn't change the bag an outfit remembers.
+The mod saves a separate choice for each recognised combination of clothing and accessories. Identical combinations share a choice, even when saved as different outfits. Changing a recognised item can select a different choice. Looks that differ only in unrecognised items can share a choice. Bag and strap pieces, and gloves since 1.8, are left out of matching, so changing gloves doesn't change the bag an outfit remembers. Since 1.9.6, putting on or taking off a hat, shades, mask, headgear, body armor or jacket keeps the bag too, unless that exact combination has its own saved choice.
 
 The chosen appearance is passed to the game as the character's default for newly created bags. The mod reads existing carried bags and doesn't replace them. The game handles the bag, harness, contents and animations.
 
@@ -65,7 +71,7 @@ Styles 16 to 19 were added in 1.8: 16 red and black, 17 dark brown and tan, 18 b
 | Stash Bags is missing on the first visit | Switch to **Footwear** (L1) and back to **Accessories** (R1) |
 | A controller can't reach the row | Check the `GameInput` line in `ViceHook.log`. If it says unavailable, use the keyboard and post the log in #feedback |
 | Windows Defender quarantines `ViceHook.dll` (`Trojan:Script/Wacatac.B!ml`) and nothing loads | Seen with ViceHook 0.14.2 on 18 Dec 2026. The flagged file is ViceHook, not this mod, and `!ml` means a machine-learning guess, which hook loaders often trigger. Get ViceHook again from its official release before you decide whether to restore it |
-| Keyboard skips a row or saves twice | Use Too Much Baggage 1.9.4 with Glove Compartment 1.2.2. Older pairs move two rows per key press |
+| Keyboard skips a row or saves twice | Use Too Much Baggage 1.9.6 with Glove Compartment 1.2.4. Older pairs move two rows per key press |
 | The row disappears when you switch to another window | The row is drawn by ViceHook. It comes back when the game has focus again |
 | No preview | Something carried can block the temporary bag. Put carried items away |
 | Bag in an unusual situation looks wrong | Only newly created bags use your choice. Not every gameplay situation has been tested |
@@ -74,7 +80,7 @@ Saves with an extra stock Accessories category are supported since 1.7. The extr
 
 ## Compatibility with other mods
 
-- **Glove Compartment 1.2.2:** works together. Both rows appear under Accessories and share one input hook and one outfit key.
+- **Glove Compartment 1.2.4:** use these versions together. Both rows appear under Accessories and share one input hook and one outfit key.
 - **Brian's Boatworks & Marina, Home Sweet Home:** author-tested alongside.
 - **Wardrobe Studio, Homestead, ExtendedShops:** not tested. Another mod that changes the wardrobe menu may conflict.
 

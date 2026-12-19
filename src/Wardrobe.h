@@ -56,8 +56,9 @@ bool tick(int who,Ped player) {
     Key button=enter(v,mine);
     static const bool canPreview=preview::supported();
     Ped model{};
+    const char* lookup="wardrobe preview unavailable";
     if(canPreview) {
-        model=preview::wardrobeActor(player);
+        model=preview::wardrobeActor(player,lookup,mine && selector.mode==Selector::Mode::Focus && button==Key::Select);
         // Learn the outfit as soon as it is shown, before any glove change.
         if(model.valid() && selector.mode!=Selector::Mode::List) trackOutfit(characters[who],model,false);
     }
@@ -89,6 +90,7 @@ bool tick(int who,Ped player) {
             std::snprintf(msg,sizeof(msg),"Stash Bag: wardrobe mode=%d action=%d",int(selector.mode),int(button));
             logLine(msg);
         }
+        if(button==Key::Select && !model.valid()) logLine(lookup);
     }
     paint(v);
     if(canPreview) {
