@@ -10,7 +10,10 @@ You need GTA VI Xbox 1.0.2.1 (build `1794606036`). On any other game build the m
 |---|---|---|
 | Vodka 0.8.1 (`6B261629`), both wardrobe mods, no other loader | Tested by author | 2026-12-22 |
 | Vodka 0.8.1 (`6B261629`), both wardrobe mods, with ViceHook 0.28.1, VISE 0.9.5 and TrueKeys 0.6.2 together | Tested by author | 2026-12-22 |
-| Other Vodka builds, LARP, VIctory, Americas Launcher | Untested with 2.0 | – |
+| Vodka 0.9.0, 2.0.1 with my other mods | Tested by author | 2026-12-22 |
+| larp-more-better 0.8.1, 2.0.1 with my other mods | Tested by author | 2026-12-22 |
+| LarpCity v1.4-rc.2, 2.0.1 with my other mods | Tested by author | 2026-12-22 |
+| Other Vodka builds, other LARP versions, VIctory | Untested with 2.0.1 | – |
 
 2.0 doesn’t read your controller or keyboard and doesn’t use any runner code, so it depends on much less than older versions did. If you use a runner that isn’t tested, please tell us how it goes.
 
@@ -43,6 +46,7 @@ The chosen appearance is passed to the game as the character’s default for new
 | Symptom | What to do |
 |---|---|
 | The tile colors don’t match the bags | Known. The colors are placeholders for now. Go by the preview on your character |
+| The first bag doesn’t show when the tiles first open | Known. Move to another tile and back |
 | No preview | Something carried can block the temporary bag. Put carried items away |
 | A bag you already carry didn’t change | Only newly created bags use your choice |
 | A different choice appears after changing clothes | Choices belong to an outfit, so changing clothes can bring up a different saved choice |
@@ -51,9 +55,9 @@ Text is in English only.
 
 ## Compatibility with other mods
 
-- **Glove Compartment 2.0:** works together. Don’t mix 2.0 of one with an older version of the other.
+- **Glove Compartment 2.0.1:** works together. Don’t mix 2.0 of one with an older version of the other.
 - **ViceHook, VISE and TrueKeys:** not needed, but 2.0 worked with ViceHook 0.28.1, VISE 0.9.5 and TrueKeys 0.6.2 installed together.
-- **Brian’s Boatworks & Marina, Home Sweet Home:** worked alongside older versions. Not yet tested with 2.0.
+- **Brian’s Boatworks & Marina 1.2.3, Home Sweet Home 0.4.1, Leonida Motels and Checking Out:** 2.0.1 works alongside all four.
 - **Wardrobe Studio, Homestead, ExtendedShops:** not tested. Another mod that changes the wardrobe menu may conflict.
 
 ## Saves and uninstalling

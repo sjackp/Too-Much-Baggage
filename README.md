@@ -24,7 +24,9 @@ You don’t need ViceHook or VISE.
 3. Unzip the [download](https://github.com/sjackp/Too-Much-Baggage/releases/latest) and copy `StashBag.dll` into that folder.
 4. Start the game and load your save.
 
-**Updating from 1.9.7 or older?** Close the game and delete `StashBag.asi` and the `StashBagUI` folder from your mods folder, then copy in `StashBag.dll`. Keep `StashBag.ini`, which holds your saved choices. If you use Glove Compartment, update it to 2.0 at the same time.
+**Updating from 2.0?** Close the game and replace `StashBag.dll`. Your saved choices stay.
+
+**Updating from 1.9.7 or older?** Close the game and delete `StashBag.asi` and the `StashBagUI` folder from your mods folder, then copy in `StashBag.dll`. Keep `StashBag.ini`, which holds your saved choices. If you use Glove Compartment, update it to 2.0.1 at the same time.
 
 ## How to use it
 
@@ -47,7 +49,7 @@ More in [known issues](GUIDE.md#known-issues).
 
 ## Tested on
 
-I tested the 2.0 release candidate on Vodka 0.8.1 with both wardrobe mods, on their own and alongside ViceHook 0.28.1, VISE 0.9.5 and TrueKeys 0.6.2. I then ran each final file separately. Other launchers and other Vodka versions haven’t been tested with 2.0. If you try one, tell us how it goes.
+I tested 2.0.1 on Vodka 0.9.0, larp-more-better 0.8.1 and LarpCity v1.4-rc.2, together with my other mods. Other launchers haven’t been tested with 2.0.1. If you try one, tell us how it goes.
 
 ## Report a problem
 

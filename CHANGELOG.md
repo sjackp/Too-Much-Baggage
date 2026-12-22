@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.0.1
+
+- Your saved bag now stays with the outfit when you wear a helmet.
+- Fixed **Stash Bags** missing from the wardrobe on larp-more-better.
+
+**To update from 2.0:** Close the game and replace `StashBag.dll`. Keep `StashBag.ini`, which holds your saved choices. If you use Glove Compartment, update it to 2.0.1 too. Coming from 1.9.7 or older? Follow the steps under v2.0.
+
+**Tested on:** I tested 2.0.1 on Vodka 0.9.0, larp-more-better 0.8.1 and LarpCity v1.4-rc.2, together with my other mods.
+
 ## v2.0
 
 **Stash Bags** is now part of the game’s own wardrobe menu. All 19 bags have their own tiles, and your character tries each one on as you browse.
