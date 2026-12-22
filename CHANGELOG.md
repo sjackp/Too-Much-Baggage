@@ -1,0 +1,46 @@
+# Changelog
+
+## v2.0
+
+**Stash Bags** is now part of the game’s own wardrobe menu. All 19 bags have their own tiles, and your character tries each one on as you browse.
+
+**To update:** Close the game and delete `StashBag.asi` and the `StashBagUI` folder from your mods folder, then copy in `StashBag.dll`. Keep `StashBag.ini`, which holds your saved choices. If you use Glove Compartment, update it to 2.0 at the same time.
+
+- **Wear** saves your choice for the outfit and **Remove** clears it. A check and the “Wearing” label show what you saved.
+- Fixed the row being skipped or impossible to highlight, and Watches opening in its place.
+- The row now uses the game’s own controls. Older versions read your controller separately, which only worked on some launchers.
+- You no longer need ViceHook. The mod is one file, `StashBag.dll`.
+- The Ctrl+Shift+G menu and the **Default** entry are gone. A fallback bag you set there still applies.
+- The mod now writes `StashBag.log` in your mods folder. Attach it when you report a problem. It lists your launcher, graphics card and other loaded mods, and leaves out your Windows username and full folder paths.
+
+**Known issues:** The tile colors are placeholders and don’t match the bags yet. Go by the bag on your character. Text is in English only.
+
+**Tested on:** I tested the 2.0 release candidate on Vodka 0.8.1 with both wardrobe mods, on their own and alongside ViceHook 0.28.1, VISE 0.9.5 and TrueKeys 0.6.2. I then ran each final file separately. Other launchers and other Vodka versions haven’t been tested with 2.0.
+
+## v1.9.7
+
+Fixes wardrobe outfit lookup when the full character pool cannot be read, including on newer Vodka builds. Restores the ViceHook keyboard and SDL controller fallback when GameInput is unavailable. The tested build includes diagnostic logging of the runner and loaded module paths in ViceHook.log.
+
+## v1.9.6
+
+Uses the original wardrobe character lookup on Vodka for the Chapter 3 safehouse. Adds a ViceHook keyboard and controller route on LARP City and suppresses stock navigation while the added rows have focus. Keeps the chosen bag after closing the wardrobe and when a hat, shades, mask, headgear, body armor or jacket goes on or off.
+
+## v1.9.5
+
+Fixes a wardrobe compatibility issue where Gloves could refuse to open and Stash Bags could fail to preview or save. The mods now retry with smaller reads if the full wardrobe character pool cannot be read. Thanks to Patu and Wango for testing.
+
+## v1.9.4
+
+Fixes controller navigation after the Vodka update of 18 Dec 2026. Older versions recognised the controller reader in only three exact Vodka builds, so on the new build the controller could not reach the added rows. When the build is not in its list, the mod now finds the reader by its shape, so new Vodka builds work as long as the reader keeps the same layout. It logs `GameInput ready (reader found by scan)` when it does. Keyboard behaviour is unchanged. The same fix ships in Glove Compartment 1.2.2; use both updated together.
+
+## v1.9.3
+
+Fixes keyboard navigation in the wardrobe rows. A key held for about a tenth of a second counted as a second press, so Down from Watches skipped the Stash Bags row, Up skipped back to Watches, and gloves were skipped while cycling. One press now moves one step. The same fix ships in Glove Compartment 1.2.1; use both updated together. Controller behaviour is unchanged.
+
+## v1.9
+
+Adds keyboard navigation to the wardrobe row and lets the row load without a controller or a recognized GameInput build. Supported controller controls remain available.
+
+## v1.8.0
+
+Adds four duffels for a total of 19 appearances. Preserves 1.7 choices and keeps bag selections stable when gloves change.
