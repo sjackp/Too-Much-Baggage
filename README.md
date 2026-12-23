@@ -4,7 +4,7 @@
 
 Choose from 19 stash bags in the game’s own wardrobe, and give each of Jason and Lucia’s outfits its own bag.
 
-[**Download**](https://github.com/sjackp/Too-Much-Baggage/releases/latest) · [Install](#install) · [Guide](GUIDE.md) · [Changelog](CHANGELOG.md) · [Report a problem](#report-a-problem) · [Discord](https://discord.gg/H2VmPuv2kh) · [Fluxer](https://fluxer.gg/Z0qk4uIE)
+[**Download**](https://github.com/sjackp/Too-Much-Baggage/releases/latest) · [Install](#install) · [Guide](GUIDE.md) · [Changelog](CHANGELOG.md) · [Report a problem](#report-a-problem) · [Discord](https://discord.gg/uFNfZY4MCX) · [Fluxer](https://fluxer.gg/YsZkVK3l)
 
 </div>
 
@@ -53,12 +53,12 @@ I tested 2.0.1 on Vodka 0.9.0, larp-more-better 0.8.1 and LarpCity v1.4-rc.2, to
 
 ## Report a problem
 
-Post in **#feedback** on [Discord](https://discord.gg/H2VmPuv2kh) or [Fluxer](https://fluxer.gg/Z0qk4uIE), or open a [GitHub issue](https://github.com/sjackp/Too-Much-Baggage/issues). Tell us what you did and what happened, and attach `StashBag.log` from your mods folder.
+Post in **#feedback** on [Discord](https://discord.gg/uFNfZY4MCX) or [Fluxer](https://fluxer.gg/YsZkVK3l), or open a [GitHub issue](https://github.com/sjackp/Too-Much-Baggage/issues). Tell us what you did and what happened, and attach `StashBag.log` from your mods folder.
 
 If you’ve restarted the game since the problem, attach `StashBag.log.previous` instead.
 
 ## Source code
 
-The source isn't public. If you're a modder and want to use something from this mod, ask me on Discord (https://discord.gg/H2VmPuv2kh). I'm usually happy to help if you credit and link the mod.
+The source isn't public. If you're a modder and want to use something from this mod, ask me on Discord (https://discord.gg/uFNfZY4MCX). I'm usually happy to help if you credit and link the mod.
 
 [Remove the mod](GUIDE.md#saves-and-uninstalling) · [Credits](GUIDE.md#credits) · [License](LICENSE)
