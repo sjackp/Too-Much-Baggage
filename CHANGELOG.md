@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.0.2
+
+- Compatibility fixes. **Stash Bags** no longer goes missing from the wardrobe when other mods are installed, including Glove Compartment and Brian's Boatworks & Marina.
+- `StashBag.log` now shows when another mod gets in the way.
+
+**To update from 2.0 or 2.0.1:** Close the game and replace `StashBag.dll`. Keep `StashBag.ini`, which holds your saved choices. If you use Glove Compartment or Brian's Boatworks & Marina, update them too: Glove Compartment 2.0.2 and Marina 1.2.4. Coming from 1.9.7 or older? Follow the steps under v2.0.
+
+**Tested on:** Vodka 0.9.0, larp-more-better 0.8.1 and LarpCity v1.4-rc.2, with all three mods together, ViceHook 0.31.0 and VISE 0.9.8.
+
 ## v2.0.1
 
 - Your saved bag now stays with the outfit when you wear a helmet.

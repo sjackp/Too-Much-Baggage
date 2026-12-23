@@ -19,14 +19,18 @@ You don’t need ViceHook or VISE.
 
 ## Install
 
-1. In Vodka, turn on **Native mods**, then click **Open folder** next to **Mods folder**.
+1. Open your mods folder:
+   - **Vodka:** turn on **Native mods**, then click **Open folder** next to **Mods folder**.
+   - **larp-more-better and LarpCity:** open the `mods` folder next to the `bin` folder.
 2. Close the game if it’s running.
 3. Unzip the [download](https://github.com/sjackp/Too-Much-Baggage/releases/latest) and copy `StashBag.dll` into that folder.
 4. Start the game and load your save.
 
-**Updating from 2.0?** Close the game and replace `StashBag.dll`. Your saved choices stay.
+Using ViceHook or VISE? The steps are the same. `StashBag.dll` still goes in your mods folder, and there are no icons or other files to copy.
 
-**Updating from 1.9.7 or older?** Close the game and delete `StashBag.asi` and the `StashBagUI` folder from your mods folder, then copy in `StashBag.dll`. Keep `StashBag.ini`, which holds your saved choices. If you use Glove Compartment, update it to 2.0.1 at the same time.
+**Updating from 2.0 or 2.0.1?** Close the game and replace `StashBag.dll`. Your saved choices stay.
+
+**Updating from 1.9.7 or older?** Close the game and delete `StashBag.asi` and the `StashBagUI` folder from your mods folder, then copy in `StashBag.dll`. Keep `StashBag.ini`, which holds your saved choices. If you use Glove Compartment, update it to 2.0.2 at the same time.
 
 ## How to use it
 
@@ -49,7 +53,7 @@ More in [known issues](GUIDE.md#known-issues).
 
 ## Tested on
 
-I tested 2.0.1 on Vodka 0.9.0, larp-more-better 0.8.1 and LarpCity v1.4-rc.2, together with my other mods. Other launchers haven’t been tested with 2.0.1. If you try one, tell us how it goes.
+I tested 2.0.2 on Vodka 0.9.0, larp-more-better 0.8.1 and LarpCity v1.4-rc.2, together with Glove Compartment and Brian’s Boatworks & Marina, and with ViceHook and VISE installed. Other launchers haven’t been tested. If you try one, tell us how it goes.
 
 ## Report a problem
 
