@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.0.3
+
+- Fixed **Stash Bags** missing from the wardrobe when Leonida Outfitters is installed.
+- If **Stash Bags** still can't be added, `StashBag.log` now says why.
+
+**To update from 2.0, 2.0.1 or 2.0.2:** Close the game and replace `StashBag.dll`. Keep `StashBag.ini`, which holds your saved choices. If you use Glove Compartment with Leonida Outfitters, update it to 2.0.3 too. Coming from 1.9.7 or older? Follow the steps under v2.0.
+
+**Tested on:** I tested 2.0.3 with Leonida Outfitters 2.1.0: its Wardrobe Studio version on Vodka 0.9.0 and its Immersive version on larp-more-better 0.8.1. LarpCity v1.4-rc.2 was last tested with 2.0.2. The Immersive + Pause Menu version of Leonida Outfitters hasn't been tested.
+
 ## v2.0.2
 
 - Compatibility fixes. **Stash Bags** no longer goes missing from the wardrobe when other mods are installed, including Glove Compartment and Brian's Boatworks & Marina.

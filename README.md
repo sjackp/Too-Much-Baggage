@@ -28,9 +28,9 @@ You don’t need ViceHook or VISE.
 
 Using ViceHook or VISE? The steps are the same. `StashBag.dll` still goes in your mods folder, and there are no icons or other files to copy.
 
-**Updating from 2.0 or 2.0.1?** Close the game and replace `StashBag.dll`. Your saved choices stay.
+**Updating from 2.0, 2.0.1 or 2.0.2?** Close the game and replace `StashBag.dll`. Your saved choices stay.
 
-**Updating from 1.9.7 or older?** Close the game and delete `StashBag.asi` and the `StashBagUI` folder from your mods folder, then copy in `StashBag.dll`. Keep `StashBag.ini`, which holds your saved choices. If you use Glove Compartment, update it to 2.0.2 at the same time.
+**Updating from 1.9.7 or older?** Close the game and delete `StashBag.asi` and the `StashBagUI` folder from your mods folder, then copy in `StashBag.dll`. Keep `StashBag.ini`, which holds your saved choices. If you use Glove Compartment, update it to 2.0.3 at the same time.
 
 ## How to use it
 
@@ -52,6 +52,8 @@ Your choice applies to new bags. A bag you’re already carrying stays as it is.
 More in [known issues](GUIDE.md#known-issues).
 
 ## Tested on
+
+I tested 2.0.3 with Leonida Outfitters 2.1.0: its Wardrobe Studio version on Vodka 0.9.0 and its Immersive version on larp-more-better 0.8.1. The Immersive + Pause Menu version of Leonida Outfitters hasn’t been tested.
 
 I tested 2.0.2 on Vodka 0.9.0, larp-more-better 0.8.1 and LarpCity v1.4-rc.2, together with Glove Compartment and Brian’s Boatworks & Marina, and with ViceHook and VISE installed. Other launchers haven’t been tested. If you try one, tell us how it goes.
 

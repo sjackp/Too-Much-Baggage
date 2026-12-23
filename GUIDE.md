@@ -10,6 +10,8 @@ You need GTA VI Xbox 1.0.2.1 (build `1794606036`). On any other game build the m
 |---|---|---|
 | Vodka 0.8.1 (`6B261629`), both wardrobe mods, no other loader | Tested by author | 2026-12-22 |
 | Vodka 0.8.1 (`6B261629`), both wardrobe mods, with ViceHook 0.28.1, VISE 0.9.5 and TrueKeys 0.6.2 together | Tested by author | 2026-12-22 |
+| Vodka 0.9.0, 2.0.3 with Glove Compartment 2.0.3, Leonida Outfitters 2.1.0 (Wardrobe Studio version) and ViceHook 0.29.2 | Tested by author | 2026-12-23 |
+| larp-more-better 0.8.1, 2.0.3 with Glove Compartment 2.0.3, Leonida Outfitters 2.1.0 (Immersive version), ViceHook 0.31.0 and VISE 0.9.8 | Tested by author | 2026-12-24 |
 | Vodka 0.9.0, 2.0.2 with Glove Compartment, Marina, ViceHook 0.31.0 and VISE 0.9.8 | Tested by author | 2026-12-23 |
 | larp-more-better 0.8.1, 2.0.2 with Glove Compartment, Marina, ViceHook 0.31.0 and VISE 0.9.8 | Tested by author | 2026-12-23 |
 | LarpCity v1.4-rc.2, 2.0.2 with Glove Compartment, Marina, ViceHook 0.31.0 and VISE 0.9.8 | Tested by author | 2026-12-23 |
@@ -58,10 +60,11 @@ Text is in English only.
 
 ## Compatibility with other mods
 
-- **Glove Compartment 2.0.2 and Brian’s Boatworks & Marina 1.2.4:** work together. Update all of them. With older versions, one of the mods can fail to start.
+- **Glove Compartment 2.0.2 or newer and Brian’s Boatworks & Marina 1.2.4:** work together. Update all of them. With older versions, one of the mods can fail to start.
 - **ViceHook, VISE and TrueKeys:** not needed. 2.0.2 works with ViceHook 0.31.0 and VISE 0.9.8 installed. TrueKeys 0.6.2 was last tested with 2.0.
 - **Home Sweet Home 0.4.1, Leonida Motels and Checking Out:** 2.0.2 works alongside all three.
-- **Wardrobe Studio, Homestead, ExtendedShops:** not tested. Another mod that changes the wardrobe menu may conflict.
+- **Leonida Outfitters 2.1.0 (formerly Wardrobe Studio):** works with 2.0.3. With older versions, **Stash Bags** is missing from the wardrobe. The Wardrobe Studio and Immersive versions are tested, Immersive + Pause Menu isn’t.
+- **Homestead, ExtendedShops:** not tested. Another mod that changes the wardrobe menu may conflict.
 
 ## Saves and uninstalling
 
