@@ -8,6 +8,10 @@ Choose from 19 stash bags in the game’s own wardrobe, and give each of Jason a
 
 </div>
 
+<!-- photos -->
+![Jason trying on the Floral stash bag at the wardrobe](images/cover.jpg)
+<!-- /photos -->
+
 ---
 
 ## What you need
@@ -35,6 +39,12 @@ Using ViceHook or VISE? The steps are the same. `StashBag.dll` still goes in you
 ## How to use it
 
 Open **Accessories** at any wardrobe and choose **Stash Bags**. Move across the tiles and your character tries on each bag as you go. Press **Wear** to keep one.
+
+<!-- photos -->
+| Open Stash Bags | Try them on |
+| --- | --- |
+| ![Stash Bags in the Accessories menu](images/menu.jpg) | ![Lucia wearing the Black & Gray bag](images/lucia-black-gray.jpg) |
+<!-- /photos -->
 
 A check marks the one you saved. To go back to the character’s usual bag, highlight that tile and press **Remove**.
 
