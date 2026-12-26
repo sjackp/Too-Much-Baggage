@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.1
+
+- Stash bag tiles now show each bag's real colors.
+- The camo, monogram, floral and leopard bags show their actual print.
+- Every bag now has a style name, such as Floral or Black & Gray.
+
+**To update from any 2.0 version:** Close the game and replace `StashBag.dll`. Keep `StashBag.ini`, which holds your saved choices. If you use Glove Compartment, update it to 2.1 too. Coming from 1.9.7 or older? Follow the steps under v2.0.
+
 ## v2.0.3
 
 - Fixed **Stash Bags** missing from the wardrobe when Leonida Outfitters is installed.

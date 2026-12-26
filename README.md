@@ -28,9 +28,9 @@ You don’t need ViceHook or VISE.
 
 Using ViceHook or VISE? The steps are the same. `StashBag.dll` still goes in your mods folder, and there are no icons or other files to copy.
 
-**Updating from 2.0, 2.0.1 or 2.0.2?** Close the game and replace `StashBag.dll`. Your saved choices stay.
+**Updating from any 2.0 version?** Close the game and replace `StashBag.dll`. Your saved choices stay.
 
-**Updating from 1.9.7 or older?** Close the game and delete `StashBag.asi` and the `StashBagUI` folder from your mods folder, then copy in `StashBag.dll`. Keep `StashBag.ini`, which holds your saved choices. If you use Glove Compartment, update it to 2.0.3 at the same time.
+**Updating from 1.9.7 or older?** Close the game and delete `StashBag.asi` and the `StashBagUI` folder from your mods folder, then copy in `StashBag.dll`. Keep `StashBag.ini`, which holds your saved choices. If you use Glove Compartment, update it to 2.1 at the same time.
 
 ## How to use it
 
@@ -46,7 +46,6 @@ Your choice applies to new bags. A bag you’re already carrying stays as it is.
 
 - **Stash Bags isn’t under Accessories.** Look for `StashBag.log` in your mods folder. No log means the launcher didn’t load the mod, so check that **Native mods** is on. If there is a log, it says what couldn’t start.
 - **The row looks like the old version.** Delete `StashBag.asi` from your mods folder and restart the game.
-- **The tile color is wrong.** The tile colors are placeholders and don’t match the bags yet. Go by the bag on your character.
 - **There’s no preview.** Something you’re carrying can block it. Put carried items away and try again.
 
 More in [known issues](GUIDE.md#known-issues).

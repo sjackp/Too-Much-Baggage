@@ -50,7 +50,6 @@ The chosen appearance is passed to the game as the character’s default for new
 
 | Symptom | What to do |
 |---|---|
-| The tile colors don’t match the bags | Known. The colors are placeholders for now. Go by the preview on your character |
 | The first bag doesn’t show when the tiles first open | Known. Move to another tile and back |
 | No preview | Something carried can block the temporary bag. Put carried items away |
 | A bag you already carry didn’t change | Only newly created bags use your choice |
