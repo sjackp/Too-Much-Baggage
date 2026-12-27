@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.1.2
+
+- Fixed the mod not starting on larp-more-better 0.9. The change in 2.1.1 didn't fix it.
+
+**To update from 2.0 or newer:** Close the game and replace `StashBag.dll`. Keep `StashBag.ini`, which holds your saved choices. If you use Glove Compartment, update it to 2.1.2 too. Coming from 1.9.7 or older? Follow the steps under v2.0.
+
 ## v2.1.1
 
 - The mod should now start on versions of larp-more-better where `StashBag.log` said the game build wasn't found.
