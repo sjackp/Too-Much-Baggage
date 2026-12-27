@@ -32,9 +32,9 @@ You don’t need ViceHook or VISE.
 
 Using ViceHook or VISE? The steps are the same. `StashBag.dll` still goes in your mods folder, and there are no icons or other files to copy.
 
-**Updating from any 2.0 version?** Close the game and replace `StashBag.dll`. Your saved choices stay.
+**Updating from 2.0 or newer?** Close the game and replace `StashBag.dll`. Your saved choices stay.
 
-**Updating from 1.9.7 or older?** Close the game and delete `StashBag.asi` and the `StashBagUI` folder from your mods folder, then copy in `StashBag.dll`. Keep `StashBag.ini`, which holds your saved choices. If you use Glove Compartment, update it to 2.1 at the same time.
+**Updating from 1.9.7 or older?** Close the game and delete `StashBag.asi` and the `StashBagUI` folder from your mods folder, then copy in `StashBag.dll`. Keep `StashBag.ini`, which holds your saved choices. If you use Glove Compartment, update it to 2.1.1 at the same time.
 
 ## How to use it
 
